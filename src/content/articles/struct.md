@@ -1,8 +1,8 @@
 ---
 title: "[DRAFT] Knowledge is not a collection of facts!"
 description: "It is useless without structure."
-pubDate: Nov 03, 2026
-updatedDate: Nov 08, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Epistemology"
 ---
 

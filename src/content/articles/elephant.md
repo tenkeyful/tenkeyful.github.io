@@ -1,8 +1,8 @@
 ---
 title: "vòi voi"
 description: "Bài viết thực sự đầu tiên của mình."
-pubDate: Oct 26, 2026
-updatedDate: Oct 30, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Culture"
 ---
 > Ba <abbr title="dino-cheats, f12-prevention, kaomoji">bài viết khác</abbr> ban đầu được viết bằng tiếng Anh trên trang GitHub của mình.
@@ -11,7 +11,7 @@ category: "Culture"
 
 Việt Nam thường được xem là một phần của vùng văn hóa Á Đông. Mặc dù ảnh hưởng từ văn hóa Hán thấm đẫm phần lớn văn hóa Việt Nam thì nền tảng của nó lại chịu tác động mạnh mẽ từ vùng văn hóa Ấn Độ (điều ít được chú ý!), nơi voi được coi chẳng khác nào những vị thần sống.[^1]
 
-VD về vai trò của voi trong lịch sử và văn hóa ỏ bán đảo Đông Dương thuộc vùng văn hóa Ấn Độ:
+VD về vai trò của voi trong lịch sử và văn hóa ỏ bán đảo Đông Dương thuộc vùng văn hóa Ấn Độ **(bấm vào ⬘)**:
 - Hai Bà Trưng thường được khắc họa là hai người phụ nữ cưỡi trên lưng hai con voi chiến khổng lồ. <details><summary>[^2]</summary><img src="https://art-hanoi.com/collection/icpaper/ic-p82-b.jpg" /></details>
 - Vương quốc Lan Xang thường được gọi là <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAjQ-iF8ykbTJBbV_t2MFBUULun5peQHG8twwNsM4H_w&s=10" style="display: inline; vertical-align: text-bottom" width=25 /> _Vương quốc Triệu Voi_. <details><summary>[^3]</summary><img src="https://www.numiscollection.com/upload/image/french-indo-china-1000-piastres---elephants---specimen---1951-p-image-209191-grande.jpg"/></details>
 - Voi là biểu tượng quốc gia chính thức của Thái Lan. <details><summary>[^4]</summary><img src="https://partyforumseasia.org/wp-content/uploads/2015/08/siam-bild-2.jpg"/></details>

@@ -29,7 +29,7 @@ const articles = await getCollection("articles");
 				<div class="header-category">
 					{[
 						...new Set(
-							articles.map((essay) => essay.data.category).filter(Boolean),
+							articles.map((article) => article.data.category).filter(Boolean),
 						),
 					].map((category) => (
 						<label>
@@ -46,12 +46,14 @@ const articles = await getCollection("articles");
 		<main>
 			<section class="articles">
 				<ol>
-					{articles.map((essay, i) => (
-						<li data-category={essay.data.category}>
-							<span class="ol-number">{String(i + 1).padStart(2, "0")}</span>
-							<a href={`/articles/${essay.id}/`}>{essay.data.title}</a>
-							<span>{essay.data.description}</span>
-						</li>
+					{articles.map((article, i) => (
+						<>
+							<li data-category={article.data.category}>
+								<span class="ol-number">{String(i + 1).padStart(2, "0")}</span>
+								<a href={`/articles/${article.id}/`}>{article.data.title}</a>
+								<span>{article.data.description}</span>
+							</li>
+						</>
 					))}
 				</ol>
 			</section>

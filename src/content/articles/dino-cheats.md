@@ -1,8 +1,8 @@
 ---
 title: "List of Dino cheats"
 description: "chrome://dino"
-pubDate: Oct 22, 2026
-updatedDate: Oct 23, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Technology"
 ---
 

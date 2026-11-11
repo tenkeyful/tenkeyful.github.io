@@ -1,8 +1,8 @@
 ---
 title: "[NHÁP] ruột, gan, bụng"
 description: "Tiếng Anh tin tim. Tiếng Việt tin bụng."
-pubDate: Oct 31, 2026
-updatedDate: Nov 03, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Culture"
 ---
 

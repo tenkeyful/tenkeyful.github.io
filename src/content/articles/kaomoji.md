@@ -1,8 +1,8 @@
 ---
 title: "[WIP] The case for emoticon/kaomoji"
 description: "ヾ(^_^)"
-pubDate: Dec 25, 2025
-updatedDate: Oct 25, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Technology"
 ---
 

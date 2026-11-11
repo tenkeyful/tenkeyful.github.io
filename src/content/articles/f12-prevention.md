@@ -1,8 +1,8 @@
 ---
 title: "How to prevent users from inspecting page"
 description: "F12, Ctrl + Shift + I, Ctrl + U"
-pubDate: Oct 24, 2026
-updatedDate: Oct 24, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Technology"
 ---
 

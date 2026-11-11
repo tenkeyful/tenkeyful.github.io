@@ -1,12 +1,15 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { gitDates } from "astro-git-dates";
 
 const articles = defineCollection({
-  loader: glob({
-    pattern: "**/*.md",
-    base: "./src/content/articles",
-  }),
+  loader: gitDates(
+    glob({
+      pattern: "**/*.md",
+      base: "./src/content/articles",
+    }),
+  ),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -17,10 +20,12 @@ const articles = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({
-    pattern: "**/*.md",
-    base: "./src/content/notes",
-  }),
+  loader: gitDates(
+    glob({
+      pattern: "**/*.md",
+      base: "./src/content/notes",
+    }),
+  ),
   schema: z.object({
     title: z.string(),
     description: z.string(),

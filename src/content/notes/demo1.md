@@ -1,8 +1,8 @@
 ---
 title: "Kaomoji"
 description: "Demo 1"
-pubDate: Oct 25, 2026
-updatedDate: Oct 25, 2026
+pubDate: "git Created"
+updatedDate: "git Last Modified"
 category: "Technology"
 ---
 
