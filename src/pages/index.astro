@@ -1,7 +1,19 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 
 const articles = await getCollection("articles");
+
+// Render each Markdown article so the homepage thumbnails show real content.
+const articlesWithContent = await Promise.all(
+	articles.map(async (article) => ({
+		article,
+		Content: (await render(article)).Content,
+	})),
+);
+
+const categories = [
+	...new Set(articles.map((article) => article.data.category).filter(Boolean)),
+].sort((a, b) => a.localeCompare(b));
 ---
 
 <html lang="en">
@@ -10,6 +22,7 @@ const articles = await getCollection("articles");
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content="my cringey blog" />
 		<link rel="icon" type="image/png" href="/favicon.png" />
+
 		<link
 			rel="preload"
 			href="/fonts/SVN-Georgia.otf"
@@ -17,6 +30,7 @@ const articles = await getCollection("articles");
 			type="font/otf"
 			crossorigin
 		/>
+
 		<title>bien pensant</title>
 	</head>
 
@@ -24,38 +38,88 @@ const articles = await getCollection("articles");
 		<!-- Header -->
 		<header>
 			<div class="header-left">
-				<span class="header-icon">🗀</span>
+				<!-- Category dropdown -->
+				<div class="header-dropdown category-control">
+					<button
+						type="button"
+						class="dropdown-trigger folder-icon"
+						aria-label="Filter articles by category"
+						aria-expanded="false"
+						aria-controls="category-menu"
+					></button>
 
-				<div class="header-category">
-					{[
-						...new Set(
-							articles.map((article) => article.data.category).filter(Boolean),
-						),
-					].map((category) => (
-						<label>
-							<input type="checkbox" value={category} />
-							{category}
-						</label>
-					))}
+					<div class="dropdown-menu category-menu" id="category-menu" hidden>
+						<div
+							class="dropdown-panel header-category"
+							role="group"
+							aria-label="Categories"
+						>
+							{categories.map((category) => (
+								<label>
+									<input type="checkbox" value={category} />
+									{category}
+								</label>
+							))}
+						</div>
+					</div>
 				</div>
+
+				<!-- Click to switch directly between Icons and Tiles -->
+				<button
+					type="button"
+					class="dropdown-trigger view-toggle"
+					aria-label="Switch to tiles view"
+					title="Switch article layout"
+				>
+					<span class="current-view-icon" aria-hidden="true">
+						🗎
+					</span>
+				</button>
 			</div>
+
 			<p>my cringey blog</p>
 		</header>
 
 		<!-- Main -->
 		<main>
-			<section class="articles">
-				<ol>
-					{articles.map((article, i) => (
-						<>
-							<li data-category={article.data.category}>
+			<section class="articles" data-view="icons" aria-label="Articles">
+				<ol class="article-list">
+					{articlesWithContent.map(({ article, Content }, i) => (
+						<li data-category={article.data.category}>
+							<!-- Actual rendered article content, clipped into a thumbnail -->
+							<div class="article-preview" aria-hidden="true" inert>
+								<div class="article-preview-content">
+									<Content />
+								</div>
+							</div>
+
+							<!-- Article title -->
+							<a class="article-title" href={`/articles/${article.id}/`}>
 								<span class="ol-number">{String(i + 1).padStart(2, "0")}</span>
-								<a href={`/articles/${article.id}/`}>{article.data.title}</a>
-								<span>{article.data.description}</span>
-							</li>
-						</>
+								<span>{article.data.title}</span>
+							</a>
+
+							<!-- Category -->
+							<span class="article-category">{article.data.category}</span>
+
+							<!-- Modification date -->
+							<time
+								class="article-date"
+								datetime={article.data.updatedDate.toISOString()}
+							>
+								{article.data.updatedDate.toLocaleDateString("en-US", {
+									month: "short",
+									day: "numeric",
+									year: "numeric",
+								})}
+							</time>
+						</li>
 					))}
 				</ol>
+
+				<p class="empty-state" hidden>
+					No articles match the selected categories.
+				</p>
 			</section>
 		</main>
 
@@ -80,14 +144,11 @@ const articles = await getCollection("articles");
 					aria-label="Contact by email"
 					style="color: var(--text-color); font-size: 24px; text-decoration: none"
 				>
-					@
-					<span style="font-family: monospace; font-size: 10px; color: var(--subtext-color); margin-left: 0.35em;">
-						I can only receive emails :(
-					</span>
+					@<span class="email-note">I can only receive emails :(</span>
 				</a>
 			</address>
 
-			<a href="/notes/why" style="color: var(--subtext-color);">
+			<a href="/notes/why" class="why-link">
 				<p>Why an old-school blog?</p>
 			</a>
 		</footer>
@@ -95,7 +156,10 @@ const articles = await getCollection("articles");
 </html>
 
 <style>
-	/* Font */
+	/* ==========================================
+	   FONT
+	   ========================================== */
+
 	@font-face {
 		font-family: "Georgia VN";
 		src: url("/fonts/SVN-Georgia.otf") format("opentype");
@@ -104,11 +168,20 @@ const articles = await getCollection("articles");
 		font-display: swap;
 	}
 
-	/* Body */
+	/* ==========================================
+	   BASE
+	   ========================================== */
+
 	:root {
 		--background: #ffffff;
 		--text-color: #000000;
 		--subtext-color: #808080;
+		--line-color: color-mix(in srgb, var(--text-color), transparent 72%);
+		--hover-color: color-mix(in srgb, var(--text-color), transparent 96%);
+	}
+
+	* {
+		box-sizing: border-box;
 	}
 
 	::selection {
@@ -128,121 +201,547 @@ const articles = await getCollection("articles");
 	}
 
 	/* Subtext */
+
 	p {
+		margin: 0;
 		font-family: monospace;
 		font-size: 13px;
 		color: var(--subtext-color);
 	}
 
-	/* Header */
+	/* ==========================================
+	   HEADER
+	   ========================================== */
+
 	header {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		gap: 20px;
+	}
+
+	header > p {
+		text-align: right;
 	}
 
 	.header-left {
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		color: var(--text-color);
-		cursor: help;
+		gap: 12px;
 	}
 
-	/* Header -> Category */
-	.header-left:hover .header-category {
+	/* ==========================================
+	   DROPDOWN CONTROLS
+	   ========================================== */
+
+	.header-dropdown {
+		position: relative;
 		display: flex;
+		align-items: center;
 	}
 
-	.header-category {
+	/* Shared trigger buttons */
+
+	.dropdown-trigger {
+		display: grid;
+		place-items: center;
+
+		width: 32px;
+		height: 32px;
+		padding: 0;
+
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+
+		color: var(--text-color);
+		cursor: pointer;
+
+		transition: background 120ms ease;
+	}
+
+	.dropdown-trigger:hover,
+	.dropdown-trigger[aria-expanded="true"] {
+		background: var(--hover-color);
+	}
+
+	.dropdown-trigger:focus-visible {
+		outline: 1px solid var(--text-color);
+		outline-offset: 3px;
+	}
+
+	/* ==========================================
+	   FOLDER ICON
+	   ========================================== */
+
+	.folder-icon {
+		font-size: 0;
+	}
+
+	.folder-icon::before {
+		content: "🗀";
+		font-size: 24px;
+	}
+
+	.category-control:hover .folder-icon::before,
+	.category-control.is-open .folder-icon::before {
+		content: "🗁";
+	}
+
+	/* ==========================================
+	   VIEW TOGGLE
+	   ========================================== */
+
+	.view-toggle {
+		font-size: 0;
+	}
+
+	/* Both header glyphs occupy the same centered 32px square. */
+	.folder-icon::before,
+	.current-view-icon {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		line-height: 1;
+		text-align: center;
+	}
+
+	.folder-icon::before {
+		font-size: 24px;
+	}
+
+	/* The document glyph has more whitespace in its font box, so it is
+	   slightly larger to match the folder's visible size. */
+	.current-view-icon {
+		font-size: 27px;
+		transform: translateY(-1px);
+	}
+
+	/* ==========================================
+	   SHARED DROPDOWN MENU
+	   ========================================== */
+
+	.dropdown-menu {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: 20;
+
+		width: max-content;
+
+		/* Keeps dropdown connected to its trigger */
+		padding-top: 8px;
+	}
+
+	.dropdown-menu[hidden] {
 		display: none;
-		gap: 10px;
-		padding: 10px 10px;
+	}
+
+	.dropdown-panel {
+		padding: 10px;
+
 		border: 1px dashed var(--subtext-color);
+		background: var(--background);
+	}
+
+	/* ==========================================
+	   CATEGORY DROPDOWN
+	   ========================================== */
+
+	.category-menu .dropdown-panel {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+
+		min-width: max-content;
+		max-width: 85vw;
 	}
 
 	.header-category label {
 		display: flex;
 		align-items: center;
 		gap: 5px;
+
 		font-family: monospace;
 		font-size: 13px;
+		color: var(--text-color);
+
 		cursor: pointer;
 	}
 
 	.header-category input[type="checkbox"] {
+		margin: 0;
 		accent-color: var(--text-color);
 	}
 
-	.header-icon {
-		display: inline-block;
+	/* ==========================================
+	   ARTICLES
+	   ========================================== */
+
+	.articles {
+		margin-top: 45px;
 	}
 
-	.header-icon {
-		font-size: 0;
-	}
-
-	.header-icon::before {
-		content: "🗀";
-		font-size: 24px;
-	}
-
-	.header-left:hover .header-icon::before {
-		content: "🗁";
-	}
-
-	li[hidden] {
-		display: none;
-	}
-
-	/* Articles */
-	ol {
+	.article-list {
+		display: grid;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	.ol-number {
-		font-family: monospace;
-		letter-spacing: 1px;
+	.article-list > li {
+		display: grid;
+		grid-template-columns: 64px minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+		grid-template-areas:
+			"preview title"
+			"preview category"
+			"preview date";
+
+		align-items: center;
+		gap: 5px 14px;
+
+		padding: 16px 12px;
+
+		border-bottom: 1px dashed var(--line-color);
+		color: var(--subtext-color);
+
+		transition: background 120ms ease;
 	}
 
-	li {
+	.article-list > li:hover {
+		background: var(--hover-color);
+	}
+
+	/* Keep filtering effective in every view layout. */
+	.article-list > li[hidden] {
+		display: none !important;
+	}
+
+	/* Actual article preview */
+
+	.article-preview {
+		grid-area: preview;
+		position: relative;
+		width: 100%;
+		aspect-ratio: 3 / 4;
+		overflow: hidden;
+
+		border: 1px solid var(--line-color);
+		background: var(--background);
+		pointer-events: none;
+	}
+
+	.article-preview-content {
+		padding: 8px;
+	}
+
+	/* The preview uses the article's real rendered Markdown, but at thumbnail scale. */
+	.article-preview :global(*) {
+		max-width: 100%;
+		box-sizing: border-box;
+	}
+
+	/*
+	 * Markdown heading permalinks and GitHub-style alert labels use inline SVGs.
+	 * Their source markup may specify fixed 16px dimensions, which look oversized
+	 * inside a scaled article thumbnail. Size each icon relative to its text.
+	 */
+	.article-preview :global(svg) {
+		display: inline-block;
+		width: 1em !important;
+		height: 1em !important;
+		min-width: 1em;
+		min-height: 1em;
+		max-width: 1em;
+		max-height: 1em;
+		flex: 0 0 1em;
+		vertical-align: -0.12em;
+		overflow: visible;
+	}
+
+	/* Heading permalink icons should sit neatly beside the heading text. */
+	.article-preview :global(.heading-anchor) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1em;
+		height: 1em;
+		margin-right: 3px;
+		vertical-align: middle;
+	}
+
+	/* GitHub-style Markdown alerts (NOTE, TIP, IMPORTANT, WARNING, CAUTION). */
+	.article-preview :global(.markdown-alert) {
+		min-width: 0;
+		margin: 5px 0;
+		padding: 5px 6px;
+		border: 1px solid var(--line-color);
+		border-left-width: 2px;
+		border-radius: 2px;
+		font-size: 8px;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+
+	.article-preview :global(.markdown-alert-title) {
 		display: flex;
 		align-items: center;
-		gap: 15px;
-		padding: 20px 0;
-		border-bottom: 1px dashed var(--subtext-color);
-		color: var(--subtext-color);
+		gap: 4px;
+		margin: 0 0 4px;
+		font-family: monospace;
+		font-size: 8px;
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: normal;
 	}
 
-	li a {
-		flex: 1;
-		font-family: "Georgia VN", serif;
-		font-synthesis: none;
-		font-size: 15px;
+	.article-preview :global(.markdown-alert-title svg) {
+		width: 1em !important;
+		height: 1em !important;
+		flex: 0 0 1em;
+	}
+
+	.article-preview :global(.markdown-alert p) {
+		font-size: 8px;
+		line-height: 1.4;
+	}
+
+	.article-preview :global(h1),
+	.article-preview :global(h2),
+	.article-preview :global(h3),
+	.article-preview :global(h4) {
+		margin: 0 0 6px;
 		color: var(--text-color);
+		font-family: "Georgia VN", serif;
+		font-size: 11px;
+		font-weight: 400;
+		line-height: 1.3;
+	}
+
+	.article-preview :global(p),
+	.article-preview :global(li),
+	.article-preview :global(blockquote),
+	.article-preview :global(summary) {
+		margin: 0 0 6px;
+		color: var(--subtext-color);
+		font-family: monospace;
+		font-size: 8px;
+		line-height: 1.45;
+	}
+
+	.article-preview :global(ul),
+	.article-preview :global(ol) {
+		margin: 4px 0;
+		padding-left: 12px;
+	}
+
+	.article-preview :global(li) {
+		border: 0;
+		padding: 0;
+		display: list-item;
+	}
+
+	.article-preview :global(a) {
+		color: var(--text-color);
+		text-decoration: none;
+	}
+
+	.article-preview :global(img),
+	.article-preview :global(video),
+	.article-preview :global(iframe) {
+		display: block;
+		width: auto;
+		max-width: 100%;
+		max-height: 42px;
+		margin: 4px 0;
+		object-fit: contain;
+	}
+
+	.article-preview :global(pre),
+	.article-preview :global(details) {
+		max-height: 45px;
+		overflow: hidden;
+	}
+
+	.article-preview :global(code) {
+		font-size: 8px;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	.article-preview :global(hr) {
+		border: 0;
+		border-top: 1px dashed var(--line-color);
+	}
+
+	/* Article title */
+
+	.article-title {
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+
+		min-width: 0;
+		grid-area: title;
+
+		color: var(--text-color);
+		font-family: "Georgia VN", serif;
+		font-size: 15px;
+		font-synthesis: none;
+
 		text-decoration: none;
 		text-wrap: balance;
 	}
 
-	li a:hover {
+	.article-title:hover {
 		color: var(--subtext-color);
 	}
 
-	li span {
-		margin-left: auto;
+	.ol-number {
+		flex: 0 0 auto;
+
+		color: var(--subtext-color);
 		font-family: monospace;
-		font-size: 13px;
-		color: var(--subtext-color);
-		text-align: right;
-		text-wrap: balance;
+		font-size: 12px;
+		letter-spacing: 1px;
 	}
 
-	/* Footer */
+	/* Metadata */
+
+	.article-category,
+	.article-date {
+		color: var(--subtext-color);
+		font-family: monospace;
+		font-size: 12px;
+	}
+
+	.article-category {
+		grid-area: category;
+	}
+
+	.article-date {
+		grid-area: date;
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	/* Empty state */
+
+	.empty-state {
+		padding: 24px 12px;
+		border-bottom: 1px dashed var(--line-color);
+		text-align: center;
+	}
+
+	.empty-state[hidden] {
+		display: none;
+	}
+
+	/* ==========================================
+	   ICONS VIEW
+	   ========================================== */
+
+	.articles[data-view="icons"] .article-list {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 10px;
+	}
+
+	.articles[data-view="icons"] .article-list > li {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+
+		padding: 12px;
+
+		border: 1px dashed var(--line-color);
+	}
+
+	.articles[data-view="icons"] .article-preview {
+		aspect-ratio: 4 / 3;
+	}
+
+	.articles[data-view="icons"] .article-preview-content {
+		padding: 10px;
+	}
+
+	.articles[data-view="icons"] .article-title {
+		justify-content: center;
+		font-size: 13px;
+		text-align: center;
+	}
+
+	.articles[data-view="icons"] .ol-number,
+	.articles[data-view="icons"] .article-category,
+	.articles[data-view="icons"] .article-date {
+		display: none;
+	}
+
+	/* ==========================================
+	   TILES VIEW
+	   ========================================== */
+
+	.articles[data-view="tiles"] .article-list {
+		grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+		gap: 10px;
+	}
+
+	.articles[data-view="tiles"] .article-list > li {
+		grid-template-columns: 64px minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+		grid-template-areas:
+			"preview title"
+			"preview category"
+			"preview date";
+
+		min-height: 110px;
+		padding: 14px;
+
+		border: 1px dashed var(--line-color);
+	}
+
+	.articles[data-view="tiles"] .article-preview {
+		width: 64px;
+		aspect-ratio: 3 / 4;
+	}
+
+	.articles[data-view="tiles"] .article-preview-content {
+		padding: 5px;
+	}
+
+	.articles[data-view="tiles"] .article-preview :global(h1),
+	.articles[data-view="tiles"] .article-preview :global(h2),
+	.articles[data-view="tiles"] .article-preview :global(h3),
+	.articles[data-view="tiles"] .article-preview :global(h4) {
+		font-size: 8px;
+	}
+
+	.articles[data-view="tiles"] .article-preview :global(p),
+	.articles[data-view="tiles"] .article-preview :global(li),
+	.articles[data-view="tiles"] .article-preview :global(blockquote) {
+		font-size: 6px;
+	}
+
+	.articles[data-view="tiles"] .article-title {
+		font-size: 14px;
+	}
+
+	.articles[data-view="tiles"] .ol-number {
+		display: none;
+	}
+
+	/* ==========================================
+	   FOOTER
+	   ========================================== */
+
 	footer {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		gap: 20px;
+
 		padding-top: 25px;
 	}
 
@@ -250,6 +749,7 @@ const articles = await getCollection("articles");
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		font-style: normal;
 	}
 
 	address a:hover {
@@ -261,25 +761,245 @@ const articles = await getCollection("articles");
 		width: 25px;
 		height: 25px;
 	}
+
+	.email-note {
+		margin-left: 0.35em;
+
+		color: var(--subtext-color);
+		font-family: monospace;
+		font-size: 10px;
+	}
+
+	.why-link {
+		color: var(--subtext-color);
+		text-decoration: none;
+	}
+
+	.why-link:hover {
+		color: var(--text-color);
+	}
+
+	/* ==========================================
+	   RESPONSIVE
+	   ========================================== */
+
+	@media (max-width: 760px) {
+		body {
+			padding: 32px 5%;
+		}
+
+		.articles {
+			margin-top: 32px;
+		}
+	}
+
+	@media (max-width: 480px) {
+		header {
+			align-items: flex-start;
+		}
+
+		.header-left {
+			gap: 8px;
+		}
+
+		.dropdown-trigger {
+			width: 32px;
+			height: 32px;
+		}
+
+		.category-menu .dropdown-panel {
+			min-width: unset;
+			width: max-content;
+			max-width: 88vw;
+		}
+
+		.articles[data-view="icons"] .article-list {
+			grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+		}
+
+		.articles[data-view="tiles"] .article-list {
+			grid-template-columns: 1fr;
+		}
+
+		footer {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+	}
 </style>
 
 <script>
-	const filters = document.querySelectorAll<HTMLInputElement>(
-		".header-category input",
-	);
-	const articles = document.querySelectorAll<HTMLLIElement>(".articles li");
+	// ==========================================
+	// DROPDOWN CONTROLS
+	// ==========================================
 
-	filters.forEach((filter) => {
+	const dropdowns = Array.from(
+		document.querySelectorAll<HTMLElement>(".header-dropdown"),
+	);
+
+	const setDropdownOpen = (dropdown: HTMLElement, open: boolean) => {
+		const trigger =
+			dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger");
+
+		const menu = dropdown.querySelector<HTMLElement>(".dropdown-menu");
+
+		if (!trigger || !menu) return;
+
+		dropdown.classList.toggle("is-open", open);
+
+		menu.hidden = !open;
+
+		trigger.setAttribute("aria-expanded", String(open));
+	};
+
+	// Mouse hover
+	dropdowns.forEach((dropdown) => {
+		const trigger =
+			dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger");
+		let lastPointerType: string | null = null;
+
+		dropdown.addEventListener("pointerenter", (event) => {
+			if (event.pointerType === "mouse") {
+				setDropdownOpen(dropdown, true);
+			}
+		});
+
+		dropdown.addEventListener("pointerleave", (event) => {
+			if (event.pointerType === "mouse") {
+				setDropdownOpen(dropdown, false);
+			}
+		});
+
+		// Track pointer type so a mouse click does not immediately close
+		// a menu that has already opened on hover.
+		dropdown.addEventListener("pointerdown", (event) => {
+			lastPointerType = event.pointerType;
+		});
+
+		// Close when keyboard focus leaves the dropdown.
+		dropdown.addEventListener("focusout", (event) => {
+			const nextTarget = event.relatedTarget;
+
+			if (!(nextTarget instanceof Node) || !dropdown.contains(nextTarget)) {
+				setDropdownOpen(dropdown, false);
+			}
+		});
+
+		// Click / touch / keyboard
+		trigger?.addEventListener("click", (event) => {
+			const isOpen = dropdown.classList.contains("is-open");
+
+			if (event.detail > 0 && lastPointerType === "mouse") {
+				setDropdownOpen(dropdown, true);
+			} else {
+				setDropdownOpen(dropdown, !isOpen);
+			}
+		});
+	});
+
+	// Close dropdowns when clicking outside
+	document.addEventListener("pointerdown", (event) => {
+		if (!(event.target instanceof Node)) return;
+
+		dropdowns.forEach((dropdown) => {
+			if (!dropdown.contains(event.target as Node)) {
+				setDropdownOpen(dropdown, false);
+			}
+		});
+	});
+
+	// Escape key
+	document.addEventListener("keydown", (event) => {
+		if (event.key !== "Escape") return;
+
+		dropdowns.forEach((dropdown) => {
+			if (dropdown.classList.contains("is-open")) {
+				setDropdownOpen(dropdown, false);
+
+				dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger")?.focus();
+			}
+		});
+	});
+
+	// ==========================================
+	// CATEGORY FILTERING
+	// ==========================================
+
+	const categoryFilters = Array.from(
+		document.querySelectorAll<HTMLInputElement>(".header-category input"),
+	);
+
+	const articleItems = Array.from(
+		document.querySelectorAll<HTMLLIElement>(".article-list > li"),
+	);
+
+	const emptyState = document.querySelector<HTMLElement>(".empty-state");
+
+	const updateVisibleArticles = () => {
+		const visibleCount = articleItems.filter((item) => !item.hidden).length;
+
+		if (emptyState) {
+			emptyState.hidden = visibleCount !== 0;
+		}
+	};
+
+	categoryFilters.forEach((filter) => {
 		filter.addEventListener("change", () => {
-			const selected = Array.from(filters)
+			const selected = categoryFilters
 				.filter((input) => input.checked)
 				.map((input) => input.value);
 
-			articles.forEach((article) => {
+			articleItems.forEach((article) => {
 				const category = article.dataset.category ?? "";
 
 				article.hidden = selected.length > 0 && !selected.includes(category);
 			});
+
+			updateVisibleArticles();
 		});
+	});
+
+	// ==========================================
+	// VIEW SWITCHING + PERSISTENCE
+	// ==========================================
+	const articleSection = document.querySelector<HTMLElement>(".articles");
+	const viewToggle = document.querySelector<HTMLButtonElement>(".view-toggle");
+	const VIEW_STORAGE_KEY = "article-view";
+	type ArticleView = "icons" | "tiles";
+
+	// Apply a view and remember it. The button itself stays visually unchanged.
+	const setActiveView = (view: ArticleView) => {
+		if (!articleSection) return;
+
+		articleSection.dataset.view = view;
+		viewToggle?.setAttribute(
+			"aria-label",
+			`Switch to ${view === "icons" ? "tiles" : "icons"} view`,
+		);
+
+		try {
+			localStorage.setItem(VIEW_STORAGE_KEY, view);
+		} catch (error) {
+			console.warn("Unable to save article view:", error);
+		}
+	};
+
+	// Restore the last selected view, accepting only supported values.
+	try {
+		const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
+		if (savedView === "icons" || savedView === "tiles") {
+			setActiveView(savedView);
+		} else {
+			setActiveView("icons");
+		}
+	} catch (error) {
+		console.warn("Unable to restore article view:", error);
+		setActiveView("icons");
+	}
+
+	// One click switches directly between the two layouts.
+	viewToggle?.addEventListener("click", () => {
+		const currentView = articleSection?.dataset.view;
+		setActiveView(currentView === "icons" ? "tiles" : "icons");
 	});
 </script>

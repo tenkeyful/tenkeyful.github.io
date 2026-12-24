@@ -1,5 +1,5 @@
 ---
-title: "[DRAFT] Knowledge is not a collection of facts!"
+title: "knowledge is not a collection of facts"
 description: "It is useless without structure."
 pubDate: "git Created"
 updatedDate: "git Last Modified"

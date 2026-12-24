@@ -1,9 +1,9 @@
 ---
-title: "vòi voi"
+title: "elephant"
 description: "Bài viết thực sự đầu tiên của mình."
 pubDate: "git Created"
 updatedDate: "git Last Modified"
-category: "Culture"
+category: "Linguistics"
 ---
 > Ba <abbr title="dino-cheats, f12-prevention, kaomoji">bài viết khác</abbr> ban đầu được viết bằng tiếng Anh trên trang GitHub của mình.
 >

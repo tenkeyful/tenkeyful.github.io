@@ -1,5 +1,5 @@
 ---
-title: "[WIP] The case for emoticon/kaomoji"
+title: "emoticon/kaomoji"
 description: "ヾ(^_^)"
 pubDate: "git Created"
 updatedDate: "git Last Modified"

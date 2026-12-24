@@ -1,9 +1,9 @@
 ---
-title: "[NHÁP] ruột, gan, bụng"
+title: "intestines (yes you read it right)"
 description: "Tiếng Anh tin tim. Tiếng Việt tin bụng."
 pubDate: "git Created"
 updatedDate: "git Last Modified"
-category: "Culture"
+category: "Linguistics"
 ---
 
 > [!IMPORTANT]

@@ -1,5 +1,5 @@
 ---
-title: "How to prevent users from inspecting page"
+title: "f12"
 description: "F12, Ctrl + Shift + I, Ctrl + U"
 pubDate: "git Created"
 updatedDate: "git Last Modified"

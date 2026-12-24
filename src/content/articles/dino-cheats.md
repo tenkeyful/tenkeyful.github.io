@@ -1,5 +1,5 @@
 ---
-title: "List of Dino cheats"
+title: "dinosaur"
 description: "chrome://dino"
 pubDate: "git Created"
 updatedDate: "git Last Modified"
