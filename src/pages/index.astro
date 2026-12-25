@@ -3,7 +3,6 @@ import { getCollection, render } from "astro:content";
 
 const articles = await getCollection("articles");
 
-// Render each Markdown article so the homepage thumbnails show real content.
 const articlesWithContent = await Promise.all(
 	articles.map(async (article) => ({
 		article,
@@ -29,10 +28,8 @@ const categories = [
 	</head>
 
 	<body>
-		<!-- Header -->
 		<header>
-			<div class="header-left">
-				<!-- Category dropdown -->
+			<nav class="header-left" aria-label="Article controls">
 				<div class="header-dropdown category-control">
 					<button
 						type="button"
@@ -58,7 +55,6 @@ const categories = [
 					</div>
 				</div>
 
-				<!-- Click to switch directly between Icons and Tiles -->
 				<button
 					type="button"
 					class="dropdown-trigger view-toggle"
@@ -69,34 +65,29 @@ const categories = [
 						🗎
 					</span>
 				</button>
-			</div>
+			</nav>
 
 			<p>my cringey blog</p>
 		</header>
 
-		<!-- Main -->
 		<main>
 			<section class="articles" data-view="icons" aria-label="Articles">
 				<ol class="article-list">
 					{articlesWithContent.map(({ article, Content }, i) => (
 						<li data-category={article.data.category}>
-							<!-- Actual rendered article content, clipped into a thumbnail -->
 							<div class="article-preview" aria-hidden="true" inert>
 								<div class="article-preview-content">
 									<Content />
 								</div>
 							</div>
 
-							<!-- Article title -->
 							<a class="article-title" href={`/articles/${article.id}/`}>
 								<span class="ol-number">{String(i + 1).padStart(2, "0")}</span>
 								<span>{article.data.title}</span>
 							</a>
 
-							<!-- Category -->
 							<span class="article-category">{article.data.category}</span>
 
-							<!-- Modification date -->
 							<time
 								class="article-date"
 								datetime={article.data.updatedDate.toISOString()}
@@ -107,6 +98,8 @@ const categories = [
 									year: "numeric",
 								})}
 							</time>
+
+							<p class="article-description">{article.data.description}</p>
 						</li>
 					))}
 				</ol>
@@ -117,7 +110,6 @@ const categories = [
 			</section>
 		</main>
 
-		<!-- Footer -->
 		<footer>
 			<address>
 				<a
@@ -132,7 +124,6 @@ const categories = [
 						class="contact"
 					/>
 				</a>
-
 				<a
 					href="mailto:contact@clozeynozey.com"
 					aria-label="Email"
@@ -150,10 +141,6 @@ const categories = [
 </html>
 
 <style>
-	/* ==========================================
-	   BASE
-	   ========================================== */
-
 	:root {
 		--background: #ffffff;
 		--text-color: #000000;
@@ -165,7 +152,6 @@ const categories = [
 	* {
 		box-sizing: border-box;
 	}
-
 	::selection {
 		background: var(--text-color);
 		color: var(--background);
@@ -182,20 +168,15 @@ const categories = [
 		);
 	}
 
-	/* Subtext */
-
 	p {
 		margin: 0;
+		color: var(--subtext-color);
 		font-family: monospace;
 		font-size: 13px;
-		color: var(--subtext-color);
 	}
 
-	/* ==========================================
-	   HEADER
-	   ========================================== */
-
-	header {
+	header,
+	footer {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
@@ -210,11 +191,9 @@ const categories = [
 		display: flex;
 		align-items: center;
 		gap: 12px;
+		padding: 0;
+		border: 0;
 	}
-
-	/* ==========================================
-	   DROPDOWN CONTROLS
-	   ========================================== */
 
 	.header-dropdown {
 		position: relative;
@@ -222,23 +201,17 @@ const categories = [
 		align-items: center;
 	}
 
-	/* Shared trigger buttons */
-
 	.dropdown-trigger {
 		display: grid;
 		place-items: center;
-
 		width: 32px;
 		height: 32px;
 		padding: 0;
-
 		border: 0;
 		border-radius: 0;
 		background: transparent;
-
 		color: var(--text-color);
 		cursor: pointer;
-
 		transition: background 120ms ease;
 	}
 
@@ -252,33 +225,21 @@ const categories = [
 		outline-offset: 3px;
 	}
 
-	/* ==========================================
-	   FOLDER ICON
-	   ========================================== */
-
 	.folder-icon {
 		font-size: 0;
 	}
-
 	.folder-icon::before {
 		content: "🗀";
 		font-size: 24px;
 	}
-
 	.category-control:hover .folder-icon::before,
 	.category-control.is-open .folder-icon::before {
 		content: "🗁";
 	}
 
-	/* ==========================================
-	   VIEW TOGGLE
-	   ========================================== */
-
 	.view-toggle {
 		font-size: 0;
 	}
-
-	/* Both header glyphs occupy the same centered 32px square. */
 	.folder-icon::before,
 	.current-view-icon {
 		display: grid;
@@ -288,54 +249,32 @@ const categories = [
 		line-height: 1;
 		text-align: center;
 	}
-
-	.folder-icon::before {
-		font-size: 24px;
-	}
-
-	/* The document glyph has more whitespace in its font box, so it is
-	   slightly larger to match the folder's visible size. */
 	.current-view-icon {
 		font-size: 27px;
 		transform: translateY(-1px);
 	}
-
-	/* ==========================================
-	   SHARED DROPDOWN MENU
-	   ========================================== */
 
 	.dropdown-menu {
 		position: absolute;
 		top: 100%;
 		left: 0;
 		z-index: 20;
-
 		width: max-content;
-
-		/* Keeps dropdown connected to its trigger */
 		padding-top: 8px;
 	}
-
 	.dropdown-menu[hidden] {
 		display: none;
 	}
-
 	.dropdown-panel {
 		padding: 10px;
-
 		border: 1px dashed var(--subtext-color);
 		background: var(--background);
 	}
-
-	/* ==========================================
-	   CATEGORY DROPDOWN
-	   ========================================== */
 
 	.category-menu .dropdown-panel {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 10px;
-
 		min-width: max-content;
 		max-width: 85vw;
 	}
@@ -344,27 +283,18 @@ const categories = [
 		display: flex;
 		align-items: center;
 		gap: 5px;
-
-		font-family: monospace;
-		font-size: 13px;
 		color: var(--text-color);
-
+		font: 13px monospace;
 		cursor: pointer;
 	}
-
 	.header-category input[type="checkbox"] {
 		margin: 0;
 		accent-color: var(--text-color);
 	}
 
-	/* ==========================================
-	   ARTICLES
-	   ========================================== */
-
 	.articles {
 		margin-top: 45px;
 	}
-
 	.article-list {
 		display: grid;
 		margin: 0;
@@ -376,60 +306,38 @@ const categories = [
 		display: grid;
 		grid-template-columns: 64px minmax(0, 1fr);
 		grid-template-rows: auto auto auto;
-		grid-template-areas:
-			"preview title"
-			"preview category"
-			"preview date";
-
+		grid-template-areas: "preview title" "preview category" "preview date";
 		align-items: center;
 		gap: 5px 14px;
-
 		padding: 16px 12px;
-
 		border-bottom: 1px dashed var(--line-color);
 		color: var(--subtext-color);
-
 		transition: background 120ms ease;
 	}
-
 	.article-list > li:hover {
 		background: var(--hover-color);
 	}
-
-	/* Keep filtering effective in every view layout. */
 	.article-list > li[hidden] {
 		display: none !important;
 	}
 
-	/* Actual article preview */
-
 	.article-preview {
-		grid-area: preview;
 		position: relative;
+		grid-area: preview;
 		width: 100%;
 		aspect-ratio: 3 / 4;
 		overflow: hidden;
-
 		border: 1px solid var(--line-color);
 		background: var(--background);
 		pointer-events: none;
 	}
-
 	.article-preview-content {
 		padding: 8px;
 	}
-
-	/* The preview uses the article's real rendered Markdown, but at thumbnail scale. */
 	.article-preview :global(*) {
 		max-width: 100%;
 		box-sizing: border-box;
 	}
-
-	/*
-	 * Markdown heading permalinks and GitHub-style alert labels use inline SVGs.
-	 * Their source markup may specify fixed 16px dimensions, which look oversized
-	 * inside a scaled article thumbnail. Size each icon relative to its text.
-	 */
 	.article-preview :global(svg) {
 		display: inline-block;
 		width: 1em !important;
@@ -442,8 +350,6 @@ const categories = [
 		vertical-align: -0.12em;
 		overflow: visible;
 	}
-
-	/* Heading permalink icons should sit neatly beside the heading text. */
 	.article-preview :global(.heading-anchor) {
 		display: inline-flex;
 		align-items: center;
@@ -453,8 +359,6 @@ const categories = [
 		margin-right: 3px;
 		vertical-align: middle;
 	}
-
-	/* GitHub-style Markdown alerts (NOTE, TIP, IMPORTANT, WARNING, CAUTION). */
 	.article-preview :global(.markdown-alert) {
 		min-width: 0;
 		margin: 5px 0;
@@ -466,70 +370,55 @@ const categories = [
 		line-height: 1.4;
 		overflow-wrap: anywhere;
 	}
-
 	.article-preview :global(.markdown-alert-title) {
 		display: flex;
 		align-items: center;
 		gap: 4px;
 		margin: 0 0 4px;
-		font-family: monospace;
-		font-size: 8px;
-		font-weight: 700;
-		line-height: 1.2;
+		font: 700 8px/1.2 monospace;
 		white-space: normal;
 	}
-
 	.article-preview :global(.markdown-alert-title svg) {
 		width: 1em !important;
 		height: 1em !important;
 		flex: 0 0 1em;
 	}
-
 	.article-preview :global(.markdown-alert p) {
 		font-size: 8px;
 		line-height: 1.4;
 	}
-
 	.article-preview :global(h1),
 	.article-preview :global(h2),
 	.article-preview :global(h3),
 	.article-preview :global(h4) {
 		margin: 0 0 6px;
 		color: var(--text-color);
-		font-family: "Georgia", serif;
-		font-size: 11px;
-		font-weight: 400;
-		line-height: 1.3;
+		font:
+			400 11px/1.3 Georgia,
+			serif;
 	}
-
 	.article-preview :global(p),
 	.article-preview :global(li),
 	.article-preview :global(blockquote),
 	.article-preview :global(summary) {
 		margin: 0 0 6px;
 		color: var(--subtext-color);
-		font-family: monospace;
-		font-size: 8px;
-		line-height: 1.45;
+		font: 8px/1.45 monospace;
 	}
-
 	.article-preview :global(ul),
 	.article-preview :global(ol) {
 		margin: 4px 0;
 		padding-left: 12px;
 	}
-
 	.article-preview :global(li) {
-		border: 0;
-		padding: 0;
 		display: list-item;
+		padding: 0;
+		border: 0;
 	}
-
 	.article-preview :global(a) {
 		color: var(--text-color);
 		text-decoration: none;
 	}
-
 	.article-preview :global(img),
 	.article-preview :global(video),
 	.article-preview :global(iframe) {
@@ -540,261 +429,196 @@ const categories = [
 		margin: 4px 0;
 		object-fit: contain;
 	}
-
 	.article-preview :global(pre),
 	.article-preview :global(details) {
 		max-height: 45px;
 		overflow: hidden;
 	}
-
 	.article-preview :global(code) {
 		font-size: 8px;
 		white-space: pre-wrap;
 		word-break: break-word;
 	}
-
 	.article-preview :global(hr) {
 		border: 0;
 		border-top: 1px dashed var(--line-color);
 	}
 
-	/* Article title */
-
 	.article-title {
 		display: flex;
 		align-items: baseline;
 		gap: 12px;
-
 		min-width: 0;
 		grid-area: title;
-
 		color: var(--text-color);
-		font-family: "Georgia", serif;
-		font-size: 15px;
+		font:
+			15px Georgia,
+			serif;
 		font-synthesis: none;
-
 		text-decoration: none;
 		text-wrap: balance;
 	}
-
 	.article-title:hover {
 		color: var(--subtext-color);
 	}
-
 	.ol-number {
 		flex: 0 0 auto;
-
 		color: var(--subtext-color);
-		font-family: monospace;
-		font-size: 12px;
+		font: 12px monospace;
 		letter-spacing: 1px;
 	}
 
-	/* Metadata */
-
 	.article-category,
-	.article-date {
+	.article-date,
+	.article-description {
 		color: var(--subtext-color);
-		font-family: monospace;
-		font-size: 12px;
+		font: 12px monospace;
 	}
-
 	.article-category {
 		grid-area: category;
 	}
-
 	.article-date {
 		grid-area: date;
 		text-align: left;
 		white-space: nowrap;
 	}
-
-	/* Empty state */
+	.article-description {
+		grid-area: description;
+		margin: 0;
+		line-height: 1.45;
+	}
 
 	.empty-state {
 		padding: 24px 12px;
 		border-bottom: 1px dashed var(--line-color);
 		text-align: center;
 	}
-
 	.empty-state[hidden] {
 		display: none;
 	}
 
-	/* ==========================================
-	   ICONS VIEW
-	   ========================================== */
-
+	/* Icons view */
 	.articles[data-view="icons"] .article-list {
 		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 		gap: 10px;
 	}
-
 	.articles[data-view="icons"] .article-list > li {
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
 		gap: 10px;
-
 		padding: 12px;
-
 		border: 1px dashed var(--line-color);
 	}
-
 	.articles[data-view="icons"] .article-preview {
 		aspect-ratio: 4 / 3;
 	}
-
 	.articles[data-view="icons"] .article-preview-content {
 		padding: 10px;
 	}
-
 	.articles[data-view="icons"] .article-title {
 		justify-content: center;
 		font-size: 13px;
 		text-align: center;
 	}
-
 	.articles[data-view="icons"] .ol-number,
 	.articles[data-view="icons"] .article-category,
-	.articles[data-view="icons"] .article-date {
+	.articles[data-view="icons"] .article-date,
+	.articles[data-view="icons"] .article-description {
 		display: none;
 	}
 
-	/* ==========================================
-	   TILES VIEW
-	   ========================================== */
-
+	/* Tiles view: show the description in place of category and date. */
 	.articles[data-view="tiles"] .article-list {
 		grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
 		gap: 10px;
 	}
-
 	.articles[data-view="tiles"] .article-list > li {
 		grid-template-columns: 64px minmax(0, 1fr);
-		grid-template-rows: auto auto auto;
-		grid-template-areas:
-			"preview title"
-			"preview category"
-			"preview date";
-
+		grid-template-rows: auto 1fr;
+		grid-template-areas: "preview title" "preview description";
 		min-height: 110px;
 		padding: 14px;
-
 		border: 1px dashed var(--line-color);
 	}
-
 	.articles[data-view="tiles"] .article-preview {
 		width: 64px;
 		aspect-ratio: 3 / 4;
 	}
-
 	.articles[data-view="tiles"] .article-preview-content {
 		padding: 5px;
 	}
-
 	.articles[data-view="tiles"] .article-preview :global(h1),
 	.articles[data-view="tiles"] .article-preview :global(h2),
 	.articles[data-view="tiles"] .article-preview :global(h3),
 	.articles[data-view="tiles"] .article-preview :global(h4) {
 		font-size: 8px;
 	}
-
 	.articles[data-view="tiles"] .article-preview :global(p),
 	.articles[data-view="tiles"] .article-preview :global(li),
 	.articles[data-view="tiles"] .article-preview :global(blockquote) {
 		font-size: 6px;
 	}
-
 	.articles[data-view="tiles"] .article-title {
 		font-size: 14px;
 	}
-
-	.articles[data-view="tiles"] .ol-number {
+	.articles[data-view="tiles"] .ol-number,
+	.articles[data-view="tiles"] .article-category,
+	.articles[data-view="tiles"] .article-date {
 		display: none;
 	}
 
-	/* ==========================================
-	   FOOTER
-	   ========================================== */
-
 	footer {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 20px;
-
 		padding-top: 25px;
 	}
-
 	address {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		font-style: normal;
 	}
-
 	address a:hover {
 		opacity: 0.5;
 	}
-
 	.contact {
 		display: block;
 		width: 25px;
 		height: 25px;
 	}
-
 	.why-link {
 		color: var(--subtext-color);
 		text-decoration: none;
 	}
-
 	.why-link:hover {
 		color: var(--text-color);
 	}
-
-	/* ==========================================
-	   RESPONSIVE
-	   ========================================== */
 
 	@media (max-width: 760px) {
 		body {
 			padding: 32px 5%;
 		}
-
 		.articles {
 			margin-top: 32px;
 		}
 	}
-
 	@media (max-width: 480px) {
 		header {
 			align-items: flex-start;
 		}
-
 		.header-left {
 			gap: 8px;
 		}
-
-		.dropdown-trigger {
-			width: 32px;
-			height: 32px;
-		}
-
 		.category-menu .dropdown-panel {
 			min-width: unset;
 			width: max-content;
 			max-width: 88vw;
 		}
-
 		.articles[data-view="icons"] .article-list {
 			grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
 		}
-
 		.articles[data-view="tiles"] .article-list {
 			grid-template-columns: 1fr;
 		}
-
 		footer {
 			align-items: flex-start;
 			flex-direction: column;
@@ -803,10 +627,6 @@ const categories = [
 </style>
 
 <script>
-	// ==========================================
-	// DROPDOWN CONTROLS
-	// ==========================================
-
 	const dropdowns = Array.from(
 		document.querySelectorAll<HTMLElement>(".header-dropdown"),
 	);
@@ -814,55 +634,36 @@ const categories = [
 	const setDropdownOpen = (dropdown: HTMLElement, open: boolean) => {
 		const trigger =
 			dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger");
-
 		const menu = dropdown.querySelector<HTMLElement>(".dropdown-menu");
-
 		if (!trigger || !menu) return;
 
 		dropdown.classList.toggle("is-open", open);
-
 		menu.hidden = !open;
-
 		trigger.setAttribute("aria-expanded", String(open));
 	};
 
-	// Mouse hover
 	dropdowns.forEach((dropdown) => {
 		const trigger =
 			dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger");
 		let lastPointerType: string | null = null;
 
 		dropdown.addEventListener("pointerenter", (event) => {
-			if (event.pointerType === "mouse") {
-				setDropdownOpen(dropdown, true);
-			}
+			if (event.pointerType === "mouse") setDropdownOpen(dropdown, true);
 		});
-
 		dropdown.addEventListener("pointerleave", (event) => {
-			if (event.pointerType === "mouse") {
-				setDropdownOpen(dropdown, false);
-			}
+			if (event.pointerType === "mouse") setDropdownOpen(dropdown, false);
 		});
-
-		// Track pointer type so a mouse click does not immediately close
-		// a menu that has already opened on hover.
 		dropdown.addEventListener("pointerdown", (event) => {
 			lastPointerType = event.pointerType;
 		});
-
-		// Close when keyboard focus leaves the dropdown.
 		dropdown.addEventListener("focusout", (event) => {
 			const nextTarget = event.relatedTarget;
-
 			if (!(nextTarget instanceof Node) || !dropdown.contains(nextTarget)) {
 				setDropdownOpen(dropdown, false);
 			}
 		});
-
-		// Click / touch / keyboard
 		trigger?.addEventListener("click", (event) => {
 			const isOpen = dropdown.classList.contains("is-open");
-
 			if (event.detail > 0 && lastPointerType === "mouse") {
 				setDropdownOpen(dropdown, true);
 			} else {
@@ -871,50 +672,35 @@ const categories = [
 		});
 	});
 
-	// Close dropdowns when clicking outside
 	document.addEventListener("pointerdown", (event) => {
 		if (!(event.target instanceof Node)) return;
-
 		dropdowns.forEach((dropdown) => {
-			if (!dropdown.contains(event.target as Node)) {
+			if (!dropdown.contains(event.target as Node))
 				setDropdownOpen(dropdown, false);
-			}
 		});
 	});
 
-	// Escape key
 	document.addEventListener("keydown", (event) => {
 		if (event.key !== "Escape") return;
-
 		dropdowns.forEach((dropdown) => {
 			if (dropdown.classList.contains("is-open")) {
 				setDropdownOpen(dropdown, false);
-
 				dropdown.querySelector<HTMLButtonElement>(".dropdown-trigger")?.focus();
 			}
 		});
 	});
 
-	// ==========================================
-	// CATEGORY FILTERING
-	// ==========================================
-
 	const categoryFilters = Array.from(
 		document.querySelectorAll<HTMLInputElement>(".header-category input"),
 	);
-
 	const articleItems = Array.from(
 		document.querySelectorAll<HTMLLIElement>(".article-list > li"),
 	);
-
 	const emptyState = document.querySelector<HTMLElement>(".empty-state");
 
 	const updateVisibleArticles = () => {
 		const visibleCount = articleItems.filter((item) => !item.hidden).length;
-
-		if (emptyState) {
-			emptyState.hidden = visibleCount !== 0;
-		}
+		if (emptyState) emptyState.hidden = visibleCount !== 0;
 	};
 
 	categoryFilters.forEach((filter) => {
@@ -922,35 +708,26 @@ const categories = [
 			const selected = categoryFilters
 				.filter((input) => input.checked)
 				.map((input) => input.value);
-
 			articleItems.forEach((article) => {
 				const category = article.dataset.category ?? "";
-
 				article.hidden = selected.length > 0 && !selected.includes(category);
 			});
-
 			updateVisibleArticles();
 		});
 	});
 
-	// ==========================================
-	// VIEW SWITCHING + PERSISTENCE
-	// ==========================================
 	const articleSection = document.querySelector<HTMLElement>(".articles");
 	const viewToggle = document.querySelector<HTMLButtonElement>(".view-toggle");
 	const VIEW_STORAGE_KEY = "article-view";
 	type ArticleView = "icons" | "tiles";
 
-	// Apply a view and remember it. The button itself stays visually unchanged.
 	const setActiveView = (view: ArticleView) => {
 		if (!articleSection) return;
-
 		articleSection.dataset.view = view;
 		viewToggle?.setAttribute(
 			"aria-label",
 			`Switch to ${view === "icons" ? "tiles" : "icons"} view`,
 		);
-
 		try {
 			localStorage.setItem(VIEW_STORAGE_KEY, view);
 		} catch (error) {
@@ -958,22 +735,17 @@ const categories = [
 		}
 	};
 
-	// Restore the last selected view, accepting only supported values.
 	try {
 		const savedView = localStorage.getItem(VIEW_STORAGE_KEY);
-		if (savedView === "icons" || savedView === "tiles") {
-			setActiveView(savedView);
-		} else {
-			setActiveView("icons");
-		}
+		setActiveView(
+			savedView === "icons" || savedView === "tiles" ? savedView : "icons",
+		);
 	} catch (error) {
 		console.warn("Unable to restore article view:", error);
 		setActiveView("icons");
 	}
 
-	// One click switches directly between the two layouts.
 	viewToggle?.addEventListener("click", () => {
-		const currentView = articleSection?.dataset.view;
-		setActiveView(currentView === "icons" ? "tiles" : "icons");
+		setActiveView(articleSection?.dataset.view === "icons" ? "tiles" : "icons");
 	});
 </script>
