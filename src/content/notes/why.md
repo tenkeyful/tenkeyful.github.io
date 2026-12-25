@@ -21,12 +21,6 @@ I used to run a Facebook page sharing word formation exercises (iykyk) back when
 
 When I write a post on any social media platform, I'm motivated to write for the algorithm, incentivized to focus on graphics for the algorithm, inclined by the likes for the algorithm. So I created this blog, to detach myself from any arbitrary black box algorithm. I hope (maybe) this endeavor is a continuation of my labor of love in high school.
 
-Even though its name is <a style="text-decoration: underline; cursor: pointer;" onclick="new Audio('https://ssl.gstatic.com/dictionary/static/sounds/20250617/bien_pensant--1_us_2.mp3').play(); return false;">(click to play audio) _bien pensant_</a>, which a quick Google search says:
-
-> Bien-pensant (or bien pensant) is a French borrowing meaning "well-thinking" or "right-minded".
-
-its ethos resists convention. Perhaps there's a certain irony in that. Most blogs resists the noctural phenonemon, including this, so there is no dark mode. If you want it badly, use [Dark Reader](https://darkreader.org/) or <abbr title="F9">toggle reader mode</abbr>.
-
 I strongly believe that **words speak for themselves**, so the design is deliberately restrained: no oversized title and description, elaborate navigation buttons, or hero images competing for attention. I want the presentation to serve the ideas, not overshadow them.
 
 This blog is not only an expression of my philosophy of words, it also brings me closer to the words themselves, through both ideas and code.

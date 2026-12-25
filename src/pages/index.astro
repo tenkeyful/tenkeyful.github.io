@@ -21,17 +21,11 @@ const categories = [
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content="my cringey blog" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-
-		<link
-			rel="preload"
-			href="/fonts/SVN-Georgia.otf"
-			as="font"
-			type="font/otf"
-			crossorigin
-		/>
-
-		<title>bien pensant</title>
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<title>Clozey Nozey</title>
 	</head>
 
 	<body>
@@ -140,11 +134,11 @@ const categories = [
 				</a>
 
 				<a
-					href="mailto:contact@bienpensant.com"
-					aria-label="Contact by email"
+					href="mailto:contact@clozeynozey.com"
+					aria-label="Email"
 					style="color: var(--text-color); font-size: 24px; text-decoration: none"
 				>
-					@<span class="email-note">I can only receive emails :(</span>
+					@
 				</a>
 			</address>
 
@@ -156,18 +150,6 @@ const categories = [
 </html>
 
 <style>
-	/* ==========================================
-	   FONT
-	   ========================================== */
-
-	@font-face {
-		font-family: "Georgia VN";
-		src: url("/fonts/SVN-Georgia.otf") format("opentype");
-		font-weight: 400;
-		font-style: normal;
-		font-display: swap;
-	}
-
 	/* ==========================================
 	   BASE
 	   ========================================== */
@@ -514,7 +496,7 @@ const categories = [
 	.article-preview :global(h4) {
 		margin: 0 0 6px;
 		color: var(--text-color);
-		font-family: "Georgia VN", serif;
+		font-family: "Georgia", serif;
 		font-size: 11px;
 		font-weight: 400;
 		line-height: 1.3;
@@ -587,7 +569,7 @@ const categories = [
 		grid-area: title;
 
 		color: var(--text-color);
-		font-family: "Georgia VN", serif;
+		font-family: "Georgia", serif;
 		font-size: 15px;
 		font-synthesis: none;
 
@@ -760,14 +742,6 @@ const categories = [
 		display: block;
 		width: 25px;
 		height: 25px;
-	}
-
-	.email-note {
-		margin-left: 0.35em;
-
-		color: var(--subtext-color);
-		font-family: monospace;
-		font-size: 10px;
 	}
 
 	.why-link {

@@ -1,6 +1,6 @@
 ### Overview
 
-_bien pensant_ is my cringey blog built with Astro. It uses Markdown for writing and Astro components for rendering pages. Its stack is sorta simple:
+_Clozey Nozey_ is my cringey blog built with Astro. It uses Markdown for writing and Astro components for rendering pages. Its stack is sorta simple:
 
 - Astro
 - Markdown

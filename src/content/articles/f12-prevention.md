@@ -3,7 +3,7 @@ title: "f12"
 description: "F12, Ctrl + Shift + I, Ctrl + U"
 pubDate: "git Created"
 updatedDate: "git Last Modified"
-category: "Technology"
+category: "Programming"
 ---
 
 > How ironic because, in this blog, I don't block page inspection.

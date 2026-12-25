@@ -3,7 +3,7 @@ title: "dinosaur"
 description: "chrome://dino"
 pubDate: "git Created"
 updatedDate: "git Last Modified"
-category: "Technology"
+category: "Programming"
 ---
 
 ## 1. God Mode

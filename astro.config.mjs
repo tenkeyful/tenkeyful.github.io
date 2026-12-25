@@ -8,7 +8,7 @@ import remarkYoutube from "remark-youtube";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://bienpensant.com",
+  site: "https://clozeynozey.com",
   markdown: {
     syntaxHighlight: "shiki",
     shikiConfig: {
@@ -22,7 +22,7 @@ export default defineConfig({
           rehypeLinkFavicons,
           {
             size: 15,
-            ignoreHosts: ["bienpensant.com"],
+            ignoreHosts: ["clozeynozey.com"],
           },
         ],
         rehypeHeadingIds,

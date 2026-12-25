@@ -3,7 +3,7 @@ title: "emoticon/kaomoji"
 description: "ヾ(^_^)"
 pubDate: "git Created"
 updatedDate: "git Last Modified"
-category: "Technology"
+category: "Culture"
 ---
 
 Emojis are deeply flawed. They:

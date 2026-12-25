@@ -12,23 +12,17 @@ const { title, description } = Astro.props;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
-		<link rel="icon" type="image/png" href="/favicon.png" />
-		<link
-			rel="preload"
-			href="/fonts/SVN-Georgia.otf"
-			as="font"
-			type="font/otf"
-			crossorigin
-		/>
-		<title>{title} - bien pensant</title>
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<title>{title}</title>
 	</head>
 
 	<body>
 		<header>
-			<div class="header-logo">
-				<kbd>λ</kbd> / <kbd>Ж</kbd> / <kbd>あ</kbd>
-			</div>
-			<img src="/favicon.png" width="25" alt="" />
+			<div class="header-logo">Work in progress</div>
+			<img src="/favicon.ico" width="25" alt="" />
 		</header>
 
 		<main>
@@ -46,14 +40,6 @@ const { title, description } = Astro.props;
 </html>
 
 <style>
-	/* Font */
-	@font-face {
-		font-family: "Georgia VN";
-		src: url("/fonts/SVN-Georgia.otf") format("opentype");
-		font-style: normal;
-		font-display: swap;
-	}
-
 	/* Body */
 	:root {
 		--background: #ffffff;
@@ -88,7 +74,7 @@ const { title, description } = Astro.props;
 
 	header div {
 		color: var(--text-color);
-		font-family: "Georgia VN", "Times New Roman", serif;
+		font-family: "Georgia", "Times New Roman", serif;
 		font-size: 24px;
 		text-decoration: none;
 		min-height: 42px;
@@ -120,7 +106,7 @@ const { title, description } = Astro.props;
 	}
 
 	section a {
-		font-family: "Georgia VN", "Times New Roman", serif;
+		font-family: "Georgia", "Times New Roman", serif;
 		font-size: 15px;
 		color: var(--text-color);
 		text-wrap: balance;
