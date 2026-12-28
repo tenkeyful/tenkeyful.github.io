@@ -1,6 +1,6 @@
 ### Overview
 
-[<img src="https://github.com/tenkeyful/tenkeyful.github.io/blob/main/public/favicon.ico" width="20"/>](https://github.com/tenkeyful/tenkeyful.github.io#todo) _Clozey Nozey_ is my cringey blog built with Astro. It uses Markdown for writing and Astro components for rendering pages. Its stack is sorta simple:
+[<img src="https://github.com/tenkeyful/tenkeyful.github.io/blob/main/public/favicon.ico" width="15"/>](https://github.com/tenkeyful/tenkeyful.github.io#todo) _Clozey Nozey_ is my cringey blog built with Astro. It uses Markdown for writing and Astro components for rendering pages. Its stack is sorta simple:
 
 - Astro
 - Markdown
